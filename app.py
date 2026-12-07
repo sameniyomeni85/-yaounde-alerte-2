@@ -224,11 +224,12 @@ def apropos():
     html = header("À propos du créateur", "Celui qui a créé Yaoundé Alerte 2")
     html += """
     <div class="card" style="border-left-color:#0a7a42;text-align:center">
-    <img src="/static/photo.jpg" style="width:140px;height:140px;object-fit:cover;border-radius:50%;border:4px solid #0a7a42">
+    <img src="/static/photo.jpg" onerror="this.style.display='none';document.getElementById('emoji-fallback').style.display='block'" style="width:150px;height:150px;object-fit:cover;border-radius:50%;border:4px solid #0a7a42">
+    <div id="emoji-fallback" style="font-size:80px;display:none">👤</div>
     <h2 style="margin:10px 0 5px">SAMENI CALICE</h2>
-    <p style="color:#0a7a42;font-weight:700;margin:0">Créateur de Yaoundé Alerte 2 • Yaoundé 🇨🇲</p>
+    <p style="color:#0a7a42;font-weight:700;margin:0">Créatrice de Yaoundé Alerte 2 • Yaoundé 🇨🇲</p>
     <p style="font-size:15px;line-height:1.7;margin-top:15px;text-align:left">
-    Bonjour ! Je suis un habitant de Yaoundé.<br><br>
+    Bonjour ! Je suis une habitante de Yaoundé.<br><br>
     J'ai créé ce site parce que j'en avais marre de ne jamais savoir quand l'eau ou l'électricité allait revenir dans mon quartier.<br><br>
     L'idée est simple : si on signale tous ensemble, on sait tous en temps réel où ça coupe à Yaoundé.
     </p>
