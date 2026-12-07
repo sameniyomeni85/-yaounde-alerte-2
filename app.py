@@ -58,7 +58,7 @@ label{font-weight:700;font-size:15px}
 
 def header(titre, sous=""):
     return f"""{STYLE}<div class="header"><h1>⚡ {titre}</h1><p>{sous}</p></div>
-    <div class="nav"><a href="/">🏠 Accueil</a><a href="/signaler">➕ Signaler</a><a href="/carte">🗺️ Carte</a><a href="/statistiques">📊 Statistiques</a></div><div class="container">"""
+    <div class="nav"><a href="/">🏠 Accueil</a><a href="/signaler">➕ Signaler</a><a href="/carte">🗺️ Carte</a><a href="/statistiques">📊 Statistiques</a><a href="/apropos">👤 À propos</a></div><div class="container">"""
 
 def footer():
     return "</div><p style='text-align:center;color:#888;font-size:13px;padding:20px;font-weight:600'>Yaoundé Alerte 2 - Fait pour les habitants de Yaoundé 🇨🇲</p>"
@@ -201,6 +201,29 @@ def carte():
         L.tileLayer('https://tile.openstreetmap.org/{{z}}/{{x}}/{{y}}.png', {{maxZoom: 19, attribution: '© OpenStreetMap'}}).addTo(map);
         {js_points}
     </script></div>{footer()}"""
+
+@app.route("/apropos")
+def apropos():
+    html = header("À propos du créateur", "Celui qui a créé Yaoundé Alerte 2")
+    html += """
+    <div class="card" style="border-left-color:#0a7a42;text-align:center">
+    <div style="font-size:80px">👤</div>
+    <h2 style="margin:10px 0 5px">Ton Nom Ici</h2>
+    <p style="color:#0a7a42;font-weight:700;margin:0">Créateur de Yaoundé Alerte 2 • Yaoundé 🇨🇲</p>
+    <p style="font-size:15px;line-height:1.7;margin-top:15px;text-align:left">
+    Bonjour ! Je suis un habitant de Yaoundé.<br><br>
+    J'ai créé ce site parce que j'en avais marre de ne jamais savoir quand l'eau ou l'électricité allait revenir dans mon quartier.<br><br>
+    L'idée est simple : si on signale tous ensemble, on sait tous en temps réel où ça coupe à Yaoundé.
+    </p>
+    <p style="font-size:15px;line-height:1.7;text-align:left">
+    <b>🎯 Mission :</b> Aider les habitants de Yaoundé à s'entraider.<br>
+    <b>📍 Ville :</b> Yaoundé, Cameroun<br>
+    <b>📅 Créé en :</b> Décembre 2026
+    </p>
+    <a href="/" style="display:inline-block;background:#0a7a42;color:white;padding:12px 20px;border-radius:10px;text-decoration:none;font-weight:700;margin-top:10px">Voir les alertes →</a>
+    </div>
+    """ + footer()
+    return html
 
 if __name__ == "__main__":
     port = int(os.environ.get("PORT", 5000))
