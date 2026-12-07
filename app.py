@@ -32,8 +32,8 @@ STYLE = """
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Yaoundé Alerte">
-<link rel="apple-touch-icon" href="/static/photo.jpg">
-<link rel="icon" href="/static/photo.jpg">
+<link rel="apple-touch-icon" href="/static/icon.jpeg">
+<link rel="icon" href="/static/icon.jpeg">
 <style>
 *{font-family:'Poppins',Arial,sans-serif}
 body{background:#f0f2f5;margin:0;padding:0;color:#1a1a1a}
@@ -257,7 +257,7 @@ def apropos():
     </div>
     <div class="card" style="border-left-color:#0a7a42;text-align:center">
     <h3>📱 Installer l'appli sur ton téléphone</h3>
-    <p>Sur Android Chrome : ⋮ > <b>Ajouter à l'écran d'accueil</b><br>Sur iPhone Safari : Partager > <b>Sur l'écran d'accueil</b></p>
+    <p>Sur Opera / Chrome : ⋮ > <b>Ajouter à l'écran d'accueil</b><br>Sur iPhone Safari : Partager > <b>Sur l'écran d'accueil</b></p>
     </div>
     """ + footer()
     return html
