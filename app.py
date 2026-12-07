@@ -6,8 +6,8 @@ app = Flask(__name__)
 app.secret_key = "yaounde-alerte-secret-123"
 
 alertes = [
-    {"id": 1, "quartier": "Biyem-Assi", "type": "Électricité", "desc": "Coupure depuis 6h du matin", "heure": "08:15", "confirmations": 5, "statut": "En cours", "voters": set()},
-    {"id": 2, "quartier": "Odza", "type": "Eau", "desc": "Pas d'eau depuis hier soir", "heure": "07:40", "confirmations": 3, "statut": "En cours", "voters": set()},
+    {"id": 1, "quartier": "Biyem-Assi", "type": "Électricité", "desc": "Coupure depuis 6h du matin", "heure": "08:15", "confirmations": 5, "statut": "En cours"},
+    {"id": 2, "quartier": "Odza", "type": "Eau", "desc": "Pas d'eau depuis hier soir", "heure": "07:40", "confirmations": 3, "statut": "En cours"},
 ]
 prochain_id = 3
 QUARTIERS = ["Mokolo", "Biyem-Assi", "Odza", "Mvog-Mbi", "Nlongkak", "Essos", "Ngoa-Ekelle", "Melen", "Emana", "Nkolbisson"]
@@ -75,7 +75,6 @@ def accueil():
     html += f"<div style='display:flex;gap:10px;margin-bottom:15px'><a href='/?filtre=Tous' style='flex:1;text-align:center;background:white;padding:11px;border-radius:12px;text-decoration:none;color:#222;font-weight:700'>Tous</a><a href='/?filtre=Électricité' style='flex:1;text-align:center;background:white;padding:11px;border-radius:12px;text-decoration:none;color:#222;font-weight:700'>💡 Électricité</a><a href='/?filtre=Eau' style='flex:1;text-align:center;background:white;padding:11px;border-radius:12px;text-decoration:none;color:#222;font-weight:700'>💧 Eau</a></div>"
     if not liste:
         html += "<div class='card retabli'><h3>✅ Aucune alerte pour le moment. Tout va bien !</h3></div>"
-    mon_ip = request.remote_addr
     voted = session.get("voted", [])
     for a in reversed(liste):
         emoji = "💡" if a["type"] == "Électricité" else "💧"
@@ -90,7 +89,7 @@ def accueil():
         if a.get("statut") == "Rétabli":
             deja_vote = False
         else:
-            deja_vote = (a["id"] in voted) or (mon_ip in a.get("voters", set()))
+            deja_vote = a["id"] in voted
         if deja_vote:
             html += f"<button class='btn btn-disabled' disabled>✅ Tu as déjà confirmé</button> "
         else:
@@ -102,22 +101,16 @@ def accueil():
 
 @app.route("/confirmer/<int:alerte_id>", methods=["POST"])
 def confirmer(alerte_id):
-    mon_ip = request.remote_addr
     voted = session.get("voted", [])
     if alerte_id in voted:
         return redirect(url_for("accueil"))
     for a in alertes:
         if a["id"] == alerte_id:
-            if mon_ip in a.get("voters", set()):
-                break
-            # Si l'alerte était rétablie et qu'on re-confirme, elle repasse En cours
             if a.get("statut") == "Rétabli":
                 a["statut"] = "En cours"
                 a["confirmations"] = 1
-                a["voters"] = set()
             else:
                 a["confirmations"] += 1
-            a.setdefault("voters", set()).add(mon_ip)
             voted.append(alerte_id)
             session["voted"] = voted
             break
@@ -128,7 +121,6 @@ def resolu(alerte_id):
     for a in alertes:
         if a["id"] == alerte_id:
             a["statut"] = "Rétabli"
-            a["voters"] = set()
             break
     voted = session.get("voted", [])
     if alerte_id in voted:
@@ -144,7 +136,7 @@ def signaler():
         type_coupure = request.form.get("type")
         desc = request.form.get("desc")
         heure = datetime.now().strftime("%H:%M")
-        alertes.append({"id": prochain_id, "quartier": quartier, "type": type_coupure, "desc": desc, "heure": heure, "confirmations": 1, "statut": "En cours", "voters": set()})
+        alertes.append({"id": prochain_id, "quartier": quartier, "type": type_coupure, "desc": desc, "heure": heure, "confirmations": 1, "statut": "En cours"})
         prochain_id += 1
         return redirect(url_for("accueil"))
     options = "".join([f'<option>{q}</option>' for q in QUARTIERS])
