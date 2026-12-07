@@ -1,0 +1,17 @@
+{
+  "name": "Yaoundé Alerte 2",
+  "short_name": "Yaoundé Alerte",
+  "description": "Coupures d'eau et d'électricité à Yaoundé en temps réel",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0a7a42",
+  "theme_color": "#0a7a42",
+  "icons": [
+    {
+      "src": "/static/photo.jpg",
+      "sizes": "512x512",
+      "type": "image/jpeg",
+      "purpose": "any"
+    }
+  ]
+}

@@ -26,6 +26,14 @@ COORDS = {
 
 STYLE = """
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="manifest" href="/static/manifest.json">
+<meta name="theme-color" content="#0a7a42">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Yaoundé Alerte">
+<link rel="apple-touch-icon" href="/static/photo.jpg">
+<link rel="icon" href="/static/photo.jpg">
 <style>
 *{font-family:'Poppins',Arial,sans-serif}
 body{background:#f0f2f5;margin:0;padding:0;color:#1a1a1a}
@@ -120,11 +128,9 @@ def confirmer(alerte_id):
 def resolu(alerte_id):
     for a in alertes:
         if a["id"] == alerte_id:
-            # 1 seule personne suffit : on passe tout à 0 et Rétabli pour tout le monde
             a["statut"] = "Rétabli"
             a["confirmations"] = 0
             break
-    # On te débloque pour que tu puisses re-confirmer si ça recoupe après
     voted = session.get("voted", [])
     if alerte_id in voted:
         voted.remove(alerte_id)
@@ -248,6 +254,10 @@ def apropos():
     <b>📅 Créé en :</b> Décembre 2026
     </p>
     <a href="/" style="display:inline-block;background:#0a7a42;color:white;padding:12px 20px;border-radius:10px;text-decoration:none;font-weight:700;margin-top:10px">Voir les alertes →</a>
+    </div>
+    <div class="card" style="border-left-color:#0a7a42;text-align:center">
+    <h3>📱 Installer l'appli sur ton téléphone</h3>
+    <p>Sur Android Chrome : ⋮ > <b>Ajouter à l'écran d'accueil</b><br>Sur iPhone Safari : Partager > <b>Sur l'écran d'accueil</b></p>
     </div>
     """ + footer()
     return html
