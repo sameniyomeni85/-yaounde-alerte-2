@@ -1,5 +1,5 @@
 import os
-from flask import Flask, request, redirect, url_for
+from flask import Flask, request, redirect, url_for, send_file
 from datetime import datetime
 from collections import Counter
 app = Flask(__name__)
@@ -202,16 +202,22 @@ def carte():
         {js_points}
     </script></div>{footer()}"""
 
+@app.route("/photo")
+def photo():
+    if os.path.exists("photo.jpg"):
+        return send_file("photo.jpg", mimetype="image/jpeg")
+    return "Pas de photo", 404
+
 @app.route("/apropos")
 def apropos():
     html = header("À propos du créateur", "Celui qui a créé Yaoundé Alerte 2")
     html += """
     <div class="card" style="border-left-color:#0a7a42;text-align:center">
-    <div style="font-size:80px">👤</div>
-    <h2 style="margin:10px 0 5px">Ton Nom Ici</h2>
+    <img src="/photo" style="width:180px;height:180px;object-fit:cover;border-radius:50%;border:4px solid #0a7a42">
+    <h2 style="margin:10px 0 5px">SAMENI CALICE</h2>
     <p style="color:#0a7a42;font-weight:700;margin:0">Créateur de Yaoundé Alerte 2 • Yaoundé 🇨🇲</p>
     <p style="font-size:15px;line-height:1.7;margin-top:15px;text-align:left">
-    Bonjour ! Je suis un habitant de Yaoundé.<br><br>
+    Bonjour ! Je suis SAMENI CALICE, un habitant de Yaoundé.<br><br>
     J'ai créé ce site parce que j'en avais marre de ne jamais savoir quand l'eau ou l'électricité allait revenir dans mon quartier.<br><br>
     L'idée est simple : si on signale tous ensemble, on sait tous en temps réel où ça coupe à Yaoundé.
     </p>
