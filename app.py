@@ -113,19 +113,32 @@ def confirmer(alerte_id):
                 a["confirmations"] += 1
             voted.append(alerte_id)
             session["voted"] = voted
+            resolved = session.get("resolved", [])
+            if alerte_id in resolved:
+                resolved.remove(alerte_id)
+                session["resolved"] = resolved
             break
     return redirect(url_for("accueil"))
 
 @app.route("/resolu/<int:alerte_id>", methods=["POST"])
 def resolu(alerte_id):
+    voted = session.get("voted", [])
+    resolved = session.get("resolved", [])
+    if alerte_id in resolved:
+        return redirect(url_for("accueil"))
     for a in alertes:
         if a["id"] == alerte_id:
-            a["statut"] = "Rétabli"
+            if a["confirmations"] > 0:
+                a["confirmations"] -= 1
+            if a["confirmations"] <= 0:
+                a["statut"] = "Rétabli"
+                a["confirmations"] = 0
+            if alerte_id in voted:
+                voted.remove(alerte_id)
+                session["voted"] = voted
+            resolved.append(alerte_id)
+            session["resolved"] = resolved
             break
-    voted = session.get("voted", [])
-    if alerte_id in voted:
-        voted.remove(alerte_id)
-        session["voted"] = voted
     return redirect(url_for("accueil"))
 
 @app.route("/signaler", methods=["GET", "POST"])
