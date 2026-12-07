@@ -87,7 +87,10 @@ def accueil():
         html += f"<span class='badge {badge}'>{emoji} {a['type']}</span> <span style='float:right;font-weight:700'>📍 {a['quartier']}</span>"
         html += f"<h3>{a['desc']}</h3>"
         html += f"<p style='color:#666'>👥 <b>{a['confirmations']} personnes confirment</b> • Signalé à {a['heure']} • Statut : <b>{a.get('statut', 'En cours')}</b></p>"
-        deja_vote = (a["id"] in voted) or (mon_ip in a.get("voters", set()))
+        if a.get("statut") == "Rétabli":
+            deja_vote = False
+        else:
+            deja_vote = (a["id"] in voted) or (mon_ip in a.get("voters", set()))
         if deja_vote:
             html += f"<button class='btn btn-disabled' disabled>✅ Tu as déjà confirmé</button> "
         else:
@@ -107,7 +110,13 @@ def confirmer(alerte_id):
         if a["id"] == alerte_id:
             if mon_ip in a.get("voters", set()):
                 break
-            a["confirmations"] += 1
+            # Si l'alerte était rétablie et qu'on re-confirme, elle repasse En cours
+            if a.get("statut") == "Rétabli":
+                a["statut"] = "En cours"
+                a["confirmations"] = 1
+                a["voters"] = set()
+            else:
+                a["confirmations"] += 1
             a.setdefault("voters", set()).add(mon_ip)
             voted.append(alerte_id)
             session["voted"] = voted
@@ -119,7 +128,12 @@ def resolu(alerte_id):
     for a in alertes:
         if a["id"] == alerte_id:
             a["statut"] = "Rétabli"
+            a["voters"] = set()
             break
+    voted = session.get("voted", [])
+    if alerte_id in voted:
+        voted.remove(alerte_id)
+        session["voted"] = voted
     return redirect(url_for("accueil"))
 
 @app.route("/signaler", methods=["GET", "POST"])
