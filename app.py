@@ -1,12 +1,13 @@
 import os
-from flask import Flask, request, redirect, url_for, send_file
+from flask import Flask, request, redirect, url_for, session
 from datetime import datetime
 from collections import Counter
 app = Flask(__name__)
+app.secret_key = "yaounde-alerte-secret-123"
 
 alertes = [
-    {"id": 1, "quartier": "Biyem-Assi", "type": "Électricité", "desc": "Coupure depuis 6h du matin", "heure": "08:15", "confirmations": 5, "statut": "En cours"},
-    {"id": 2, "quartier": "Odza", "type": "Eau", "desc": "Pas d'eau depuis hier soir", "heure": "07:40", "confirmations": 3, "statut": "En cours"},
+    {"id": 1, "quartier": "Biyem-Assi", "type": "Électricité", "desc": "Coupure depuis 6h du matin", "heure": "08:15", "confirmations": 5, "statut": "En cours", "voters": set()},
+    {"id": 2, "quartier": "Odza", "type": "Eau", "desc": "Pas d'eau depuis hier soir", "heure": "07:40", "confirmations": 3, "statut": "En cours", "voters": set()},
 ]
 prochain_id = 3
 QUARTIERS = ["Mokolo", "Biyem-Assi", "Odza", "Mvog-Mbi", "Nlongkak", "Essos", "Ngoa-Ekelle", "Melen", "Emana", "Nkolbisson"]
@@ -47,6 +48,7 @@ body{background:#f0f2f5;margin:0;padding:0;color:#1a1a1a}
 .btn-red{background:#e53935;color:white}
 .btn-green{background:#43a047;color:white}
 .btn-big{background:#ff6d00;color:white;padding:15px 22px;font-size:17px;width:100%;border-radius:12px}
+.btn-disabled{background:#ccc;color:#666;cursor:not-allowed}
 input,select{padding:12px;width:100%;border:1.5px solid #ddd;border-radius:10px;font-size:16px;box-sizing:border-box}
 label{font-weight:700;font-size:15px}
 .stat-box{background:white;border-radius:14px;padding:16px;text-align:center;box-shadow:0 2px 8px rgba(0,0,0,0.08)}
@@ -73,6 +75,8 @@ def accueil():
     html += f"<div style='display:flex;gap:10px;margin-bottom:15px'><a href='/?filtre=Tous' style='flex:1;text-align:center;background:white;padding:11px;border-radius:12px;text-decoration:none;color:#222;font-weight:700'>Tous</a><a href='/?filtre=Électricité' style='flex:1;text-align:center;background:white;padding:11px;border-radius:12px;text-decoration:none;color:#222;font-weight:700'>💡 Électricité</a><a href='/?filtre=Eau' style='flex:1;text-align:center;background:white;padding:11px;border-radius:12px;text-decoration:none;color:#222;font-weight:700'>💧 Eau</a></div>"
     if not liste:
         html += "<div class='card retabli'><h3>✅ Aucune alerte pour le moment. Tout va bien !</h3></div>"
+    mon_ip = request.remote_addr
+    voted = session.get("voted", [])
     for a in reversed(liste):
         emoji = "💡" if a["type"] == "Électricité" else "💧"
         badge = "badge-elec" if a["type"] == "Électricité" else "badge-eau"
@@ -83,7 +87,11 @@ def accueil():
         html += f"<span class='badge {badge}'>{emoji} {a['type']}</span> <span style='float:right;font-weight:700'>📍 {a['quartier']}</span>"
         html += f"<h3>{a['desc']}</h3>"
         html += f"<p style='color:#666'>👥 <b>{a['confirmations']} personnes confirment</b> • Signalé à {a['heure']} • Statut : <b>{a.get('statut', 'En cours')}</b></p>"
-        html += f"<form action='/confirmer/{a['id']}' method='POST' style='display:inline;'><button class='btn btn-red' type='submit'>Moi aussi, j'ai la coupure !</button></form> "
+        deja_vote = (a["id"] in voted) or (mon_ip in a.get("voters", set()))
+        if deja_vote:
+            html += f"<button class='btn btn-disabled' disabled>✅ Tu as déjà confirmé</button> "
+        else:
+            html += f"<form action='/confirmer/{a['id']}' method='POST' style='display:inline;'><button class='btn btn-red' type='submit'>Moi aussi, j'ai la coupure !</button></form> "
         html += f"<form action='/resolu/{a['id']}' method='POST' style='display:inline;'><button class='btn btn-green' type='submit'>✅ C'est rétabli !</button></form>"
         html += "</div>"
     html += footer()
@@ -91,9 +99,18 @@ def accueil():
 
 @app.route("/confirmer/<int:alerte_id>", methods=["POST"])
 def confirmer(alerte_id):
+    mon_ip = request.remote_addr
+    voted = session.get("voted", [])
+    if alerte_id in voted:
+        return redirect(url_for("accueil"))
     for a in alertes:
         if a["id"] == alerte_id:
+            if mon_ip in a.get("voters", set()):
+                break
             a["confirmations"] += 1
+            a.setdefault("voters", set()).add(mon_ip)
+            voted.append(alerte_id)
+            session["voted"] = voted
             break
     return redirect(url_for("accueil"))
 
@@ -113,7 +130,7 @@ def signaler():
         type_coupure = request.form.get("type")
         desc = request.form.get("desc")
         heure = datetime.now().strftime("%H:%M")
-        alertes.append({"id": prochain_id, "quartier": quartier, "type": type_coupure, "desc": desc, "heure": heure, "confirmations": 1, "statut": "En cours"})
+        alertes.append({"id": prochain_id, "quartier": quartier, "type": type_coupure, "desc": desc, "heure": heure, "confirmations": 1, "statut": "En cours", "voters": set()})
         prochain_id += 1
         return redirect(url_for("accueil"))
     options = "".join([f'<option>{q}</option>' for q in QUARTIERS])
@@ -202,22 +219,16 @@ def carte():
         {js_points}
     </script></div>{footer()}"""
 
-@app.route("/photo")
-def photo():
-    if os.path.exists("photo.jpg"):
-        return send_file("photo.jpg", mimetype="image/jpeg")
-    return "Pas de photo", 404
-
 @app.route("/apropos")
 def apropos():
     html = header("À propos du créateur", "Celui qui a créé Yaoundé Alerte 2")
     html += """
     <div class="card" style="border-left-color:#0a7a42;text-align:center">
-    <img src="/photo" style="width:180px;height:180px;object-fit:cover;border-radius:50%;border:4px solid #0a7a42">
+    <img src="/static/photo.jpg" style="width:140px;height:140px;object-fit:cover;border-radius:50%;border:4px solid #0a7a42">
     <h2 style="margin:10px 0 5px">SAMENI CALICE</h2>
     <p style="color:#0a7a42;font-weight:700;margin:0">Créateur de Yaoundé Alerte 2 • Yaoundé 🇨🇲</p>
     <p style="font-size:15px;line-height:1.7;margin-top:15px;text-align:left">
-    Bonjour ! Je suis SAMENI CALICE, un habitant de Yaoundé.<br><br>
+    Bonjour ! Je suis un habitant de Yaoundé.<br><br>
     J'ai créé ce site parce que j'en avais marre de ne jamais savoir quand l'eau ou l'électricité allait revenir dans mon quartier.<br><br>
     L'idée est simple : si on signale tous ensemble, on sait tous en temps réel où ça coupe à Yaoundé.
     </p>
